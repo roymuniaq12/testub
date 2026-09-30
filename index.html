@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MADA | Sistem Jadual Pergerakan Pegawai</title>
+<style>
+:root{--navy:#102b46;--blue:#1976c9;--sky:#eaf5ff;--ink:#17212b;--muted:#64748b;--line:#dce5ec;--good:#188b65;--amber:#bd7108;--bad:#c53e49;--shadow:0 12px 32px rgba(16,43,70,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fb;color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+button{font:inherit}
+.btn{border:0;border-radius:8px;padding:10px 16px;color:#fff;background:var(--blue);font-weight:700;cursor:pointer}
+.btn:hover{background:#1265aa}
+.btn.secondary{color:#376075;background:#edf4f8}.btn.secondary:hover{background:#dfeaf1}
+.btn.good{background:var(--good)}.btn.bad{background:var(--bad)}.btn.sm{padding:6px 10px;font-size:12px}
+.btn.light{background:#fff;color:var(--navy)}
+/* landing */
+.landing{min-height:100vh;background:linear-gradient(135deg,#0d2944,#1b76b7);color:#fff;padding:26px max(22px,calc((100vw - 1140px)/2))}
+.landing-head{display:flex;align-items:center;gap:12px}
+.landing-head small{display:block;opacity:.75;font-size:11px}
+.logo{width:38px;height:38px;border:2px solid #8fd0ff;border-radius:10px;display:grid;place-items:center;font-weight:800}
+.landing-main{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;padding:70px 0}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700;color:#9fd6ff;margin-bottom:12px}
+.landing h1{font-size:38px;line-height:1.15;margin:0 0 14px;letter-spacing:-.8px}
+.landing-copy{opacity:.85;font-size:15px;max-width:480px}
+.landing-actions{display:flex;gap:12px;margin:26px 0}
+.landing-actions .btn{padding:12px 20px}
+.landing-actions .btn.secondary{background:rgba(255,255,255,.16);color:#fff}
+.landing-points{display:flex;gap:18px;font-size:12px;opacity:.85;flex-wrap:wrap}
+.landing-panel{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:22px}
+.landing-panel h2{margin:0 0 12px;font-size:16px}
+.landing-item{display:flex;gap:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.15)}
+.landing-icon{width:34px;height:34px;border-radius:9px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.landing-item small{display:block;opacity:.75;font-size:12px}
+/* auth */
+.auth{min-height:100vh;background:linear-gradient(135deg,#0d2944,#1b76b7);display:grid;place-items:center;padding:22px}
+.auth-card{background:#fff;width:min(460px,100%);border-radius:16px;padding:30px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.auth-back{border:0;background:none;color:var(--muted);cursor:pointer;padding:0;margin-bottom:14px;font-size:12px}
+.auth-mark{width:44px;height:44px;background:var(--navy);color:#fff;border-radius:12px;display:grid;place-items:center;font-size:19px;font-weight:800;margin-bottom:12px}
+.auth h1{font-size:22px;margin:0;color:var(--navy)}
+.auth p{color:var(--muted);margin:6px 0 16px}
+.auth .btn{width:100%;margin-top:10px}
+.auth-alt{text-align:center;font-size:12px;margin-top:16px;color:var(--muted)}
+.auth-alt button{border:0;background:none;color:var(--blue);font-weight:800;cursor:pointer}
+.field{margin:11px 0}
+.field label{font-weight:700;color:#3d5161;font-size:12px;display:block;margin-bottom:5px}
+.field input,.field select,.field textarea,.input{width:100%;border:1px solid var(--line);padding:10px;border-radius:7px;font:inherit;color:var(--ink);background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus,.input:focus{outline:2px solid #b9dcf6;border-color:var(--blue)}
+.field textarea{height:76px;resize:vertical}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.demo-login{background:#eff7fc;border:1px solid #d6eaf6;border-radius:9px;padding:11px 12px;margin-top:14px;font-size:11px;color:#4a6172;line-height:1.8}
+.demo-login strong{display:block;color:var(--navy)}
+.demo-login code{font-family:ui-monospace,monospace;color:#145f94;background:#fff;padding:1px 4px;border-radius:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+/* app */
+.top{height:64px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 max(22px,calc((100vw - 1240px)/2));gap:12px}
+.brand{font-size:17px;font-weight:750}
+.brand small{display:block;font-size:10px;font-weight:500;opacity:.75;letter-spacing:.4px;text-transform:uppercase}
+.user{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative}
+.bell{position:relative;border:0;background:rgba(255,255,255,.1);color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
+.bell b{position:absolute;top:-3px;right:-3px;background:var(--bad);font-size:10px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.account-toggle{border:0;background:transparent;color:#fff;display:flex;align-items:center;gap:9px;cursor:pointer;padding:5px;border-radius:8px}
+.account-toggle:hover{background:rgba(255,255,255,.12)}
+.avatar{width:32px;height:32px;border-radius:50%;background:#39729f;display:grid;place-items:center;font-weight:700}
+.account-menu{position:absolute;right:0;top:48px;width:210px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;z-index:5}
+.account-info{padding:8px 9px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.account-info strong{display:block;color:var(--navy);font-size:12px}
+.account-menu button{border:0;background:#fff;width:100%;padding:9px;text-align:left;border-radius:6px;color:#b42f3d;font-weight:700;cursor:pointer;margin-top:5px}
+.account-menu button:hover{background:#fdecef}
+.shell{max-width:1240px;margin:auto;display:grid;grid-template-columns:220px 1fr;gap:24px;padding:24px}
+.side{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;height:max-content}
+.menu-label{color:#94a3b8;font-size:10px;font-weight:800;letter-spacing:.12em;margin:8px 12px;text-transform:uppercase}
+.nav{width:100%;border:0;background:transparent;color:#4c6172;text-align:left;padding:11px 12px;border-radius:9px;margin:2px 0;cursor:pointer}
+.nav:hover,.nav.active{background:var(--sky);color:var(--blue);font-weight:700}
+.nav span.ic{display:inline-block;width:24px}
+.badge{background:var(--bad);color:#fff;border-radius:99px;padding:1px 7px;float:right;font-size:11px;font-weight:700}
+.role{margin:14px 6px 4px;background:#f5f9fc;border-radius:9px;padding:10px;color:var(--muted);font-size:12px}
+.role strong{display:block;color:var(--navy);font-size:13px}
+main{min-width:0}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:8px}
+.heading{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1.title{font-size:24px;margin:0;color:var(--navy);letter-spacing:-.4px}
+.heading p{margin:4px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:#fff;padding:16px;border:1px solid var(--line);border-radius:13px}
+.stat .number{font-size:26px;font-weight:800;color:var(--navy)}
+.stat .label{color:var(--muted);font-size:12px}
+.stat .trend{float:right;font-size:20px}
+.stat.blue .trend{color:var(--blue)}.stat.green .trend{color:var(--good)}.stat.amber .trend{color:var(--amber)}.stat.red .trend{color:var(--bad)}
+.grid{display:grid;grid-template-columns:1.4fr .8fr;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.card-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.card h2{font-size:15px;color:var(--navy);margin:0}
+.link{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;font-size:12px}
+.rows{padding:0 18px}
+.row{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #edf1f4;align-items:center}
+.row:last-child{border:0}
+.datebox{background:var(--sky);color:#1166ac;border-radius:8px;width:48px;height:46px;display:grid;place-items:center;align-content:center;font-weight:800;line-height:1;flex:none}
+.datebox small{font-size:10px;font-weight:700;margin-top:3px}
+.move{min-width:0;flex:1}
+.move strong{font-size:13px;display:block}
+.move span{color:var(--muted);font-size:12px}
+.tag{border-radius:99px;padding:4px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+.Diluluskan{background:#e8f7f0;color:#147855}.Menunggu{background:#fff3dd;color:#a86606}.Ditolak{background:#fdecef;color:#b7323d}
+.notice{padding:14px 18px;display:flex;gap:11px;border-bottom:1px solid #edf1f4}
+.notice:last-child{border:0}
+.notice i{font-style:normal;background:#fff3dd;color:#a86606;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800}
+.notice i.ok{background:#e8f7f0;color:#147855}.notice i.no{background:#fdecef;color:#b7323d}
+.notice strong{font-size:12px;display:block}
+.notice p{color:var(--muted);font-size:11px;margin:3px 0 0}
+.quick{margin-top:18px;padding:18px;background:linear-gradient(120deg,#123957,#176eaa);color:#fff;border-radius:13px}
+.quick h3{margin:0 0 4px;font-size:16px}
+.quick p{margin:0 0 12px;opacity:.85;font-size:12px}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.filters{display:flex;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.filters .input{width:auto}.filtergrow{flex:1;min-width:180px}
+.tablewrap{overflow:auto}
+.table{width:100%;border-collapse:collapse}
+.table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:11px 18px;background:#f8fafc;white-space:nowrap}
+.table td{padding:13px 18px;border-top:1px solid #edf1f4;vertical-align:top}
+.sub{color:var(--muted);font-size:12px}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:16px 18px}
+.member{border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;gap:11px;align-items:center}
+.member .avatar{background:#dcebf7;color:#1166ac;flex:none}
+.member strong{display:block;font-size:13px}
+.member span{color:var(--muted);font-size:11px;display:block}
+.member .tag{margin-top:4px;display:inline-block}
+.sec{margin-bottom:18px}
+.modal-back{position:fixed;inset:0;background:rgba(8,27,44,.5);display:grid;place-items:center;padding:20px;z-index:10}
+.modal{background:#fff;border-radius:15px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:var(--shadow)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
+.modal-header h2{margin:0;color:var(--navy);font-size:18px}
+.close{border:0;background:#eef3f6;width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:18px;color:#526575}
+.modal form{padding:14px 22px 20px}
+.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
+.toast{position:fixed;right:22px;bottom:20px;padding:12px 16px;background:#143d5b;color:#fff;border-radius:9px;box-shadow:var(--shadow);transform:translateY(80px);opacity:0;transition:.25s;z-index:20;max-width:340px}
+.toast.show{opacity:1;transform:none}
+@media(max-width:850px){
+.shell{grid-template-columns:1fr;padding:14px}
+.side{display:flex;overflow:auto;gap:4px;padding:8px}
+.menu-label,.role{display:none}.nav{white-space:nowrap;width:auto}
+.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}
+.top{padding:0 14px}.heading{align-items:flex-start;flex-direction:column}
+.landing-main{grid-template-columns:1fr;gap:30px;padding:40px 0}.landing h1{font-size:30px}
+.two{grid-template-columns:1fr}.user .uname{display:none}}
+
+/* ===== TEMA CANTIK (lapisan tambahan) ===== */
+:root{--green:#1f9d6b;--green2:#33c48a;--grad:linear-gradient(135deg,#1976c9,#2aa6e0);--gradg:linear-gradient(135deg,#188b65,#33c48a)}
+body{font-family:'Plus Jakarta Sans',Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f7fb;background-image:radial-gradient(circle at 100% 0,#e3f1fb 0,transparent 40%),radial-gradient(circle at 0 100%,#e6f6ee 0,transparent 35%);background-attachment:fixed}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.page:not([hidden]){animation:fadeUp .4s ease both}
+/* butang */
+.btn{background:var(--grad);box-shadow:0 6px 16px rgba(25,118,201,.28);transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{background:var(--grad);filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 10px 22px rgba(25,118,201,.34)}
+.btn:active{transform:translateY(0)}
+.btn.secondary{background:#edf4f8;box-shadow:none}.btn.secondary:hover{background:#dfeaf1;box-shadow:none;filter:none}
+.btn.good{background:var(--gradg);box-shadow:0 6px 16px rgba(24,139,101,.28)}
+.btn.bad{background:linear-gradient(135deg,#c53e49,#e5636d);box-shadow:0 6px 16px rgba(197,62,73,.25)}
+.btn.light{background:#fff;color:var(--navy);box-shadow:0 8px 20px rgba(0,0,0,.18)}.btn.light:hover{background:#fff}
+.btn.sm{box-shadow:none}
+/* muka depan */
+.landing{position:relative;overflow:hidden;background:radial-gradient(900px 500px at 85% -10%,rgba(51,196,138,.35),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(42,166,224,.45),transparent 60%),linear-gradient(135deg,#0a2540,#125c98 65%,#1a8a8a)}
+.landing::before,.landing::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.landing::before{width:420px;height:420px;right:-120px;top:120px;border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 60px rgba(255,255,255,.03),0 0 0 120px rgba(255,255,255,.02)}
+.landing::after{width:260px;height:260px;left:-80px;bottom:-60px;background:rgba(51,196,138,.18);filter:blur(4px)}
+.landing-head,.landing-main{position:relative;z-index:1}
+.landing-head .logo{background:rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+.landing-main>div:first-child{animation:fadeUp .7s ease both}
+.landing-panel{animation:fadeUp .8s .15s ease both;background:rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.landing h1{font-size:44px;letter-spacing:-1.2px}
+.landing h1 .hl{background:linear-gradient(90deg,#7fe3b8,#8fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:99px}
+.landing-item{transition:transform .2s;border-radius:10px}.landing-item:hover{transform:translateX(6px)}
+.landing-icon{background:linear-gradient(135deg,#fff,#d8efff);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.landing-points span{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:99px}
+.landing-panel::after{content:"\1F33E";position:absolute;right:-14px;top:-26px;font-size:54px;animation:floaty 5s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.landing-panel{position:relative}
+/* auth */
+.auth{background:radial-gradient(700px 400px at 90% 0,rgba(51,196,138,.3),transparent 60%),linear-gradient(135deg,#0a2540,#125c98 70%,#1a8a8a)}
+.auth-card{position:relative;overflow:hidden;animation:pop .35s ease both;border-radius:20px;padding:34px}
+.auth-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--blue),var(--green2))}
+.auth-mark{background:var(--grad);box-shadow:0 8px 18px rgba(25,118,201,.35)}
+.field input,.field select,.field textarea,.input{border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus,.input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(25,118,201,.14)}
+.demo-login{border-style:dashed}
+/* header & menu */
+.top{background:linear-gradient(90deg,#0c2740,#124a7a);box-shadow:0 4px 18px rgba(16,43,70,.25);position:sticky;top:0;z-index:8}
+.logo{background:rgba(255,255,255,.08)}
+.bell{transition:background .15s,transform .15s}.bell:hover{background:rgba(255,255,255,.22);transform:rotate(-12deg)}
+.bell b{box-shadow:0 0 0 2px #124a7a;animation:pop .3s ease both}
+.avatar{background:linear-gradient(135deg,#2aa6e0,#33c48a);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.side{box-shadow:0 8px 24px rgba(16,43,70,.06);position:sticky;top:84px}
+.nav{transition:background .15s,transform .15s,color .15s;position:relative}
+.nav:hover{transform:translateX(3px)}
+.nav.active{background:linear-gradient(90deg,#e1f0fd,#f2f9ff)}
+.nav.active::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--blue)}
+.role{background:linear-gradient(135deg,#eef6fd,#eaf8f1);border:1px solid #dcebf5}
+/* tajuk */
+h1.title{font-size:27px;background:linear-gradient(90deg,var(--navy),#1a6fb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* statistik */
+.stat{position:relative;overflow:hidden;border:0;box-shadow:0 8px 22px rgba(16,43,70,.07);transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(16,43,70,.12)}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+.stat.blue::before{background:linear-gradient(#2aa6e0,#1976c9)}.stat.green::before{background:linear-gradient(#33c48a,#188b65)}.stat.amber::before{background:linear-gradient(#f5b445,#bd7108)}.stat.red::before{background:linear-gradient(#ee7b84,#c53e49)}
+.stat .trend{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px}
+.stat.blue .trend{background:#e3f1fc}.stat.green .trend{background:#e2f6ed}.stat.amber .trend{background:#fff1d6}.stat.red .trend{background:#fde6e9}
+.stat .number{font-size:30px;letter-spacing:-1px}
+/* kad */
+.card{border:0;box-shadow:0 8px 24px rgba(16,43,70,.06)}
+.card-head{background:linear-gradient(180deg,#fff,#fafcfe)}
+.row{transition:background .15s,transform .15s;border-radius:10px;margin:0 -8px;padding-left:8px;padding-right:8px}
+.row:hover{background:#f4f9fd}
+.datebox{background:linear-gradient(135deg,#dff0fd,#eaf8f1);color:#0f5f9f;box-shadow:inset 0 0 0 1px #d3e8f6}
+.tag{display:inline-flex;align-items:center;gap:5px}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.Diluluskan{background:#e3f7ed}.Menunggu{background:#fff2d9}.Ditolak{background:#fde7ea}
+.notice{transition:background .15s}.notice:hover{background:#fafcfe}
+.notice i{box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.quick{position:relative;overflow:hidden;background:linear-gradient(120deg,#0f4c81,#1a8a8a);box-shadow:0 12px 26px rgba(18,92,152,.3)}
+.quick::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12)}
+.quick h3,.quick p,.quick .btn{position:relative;z-index:1}
+/* jadual */
+.table th{background:linear-gradient(180deg,#f8fafc,#f1f6fa)}
+.table tbody tr{transition:background .15s}.table tbody tr:hover{background:#f5faff}
+.empty{padding:34px}.empty::before{content:"\1F33E";display:block;font-size:30px;margin-bottom:6px;opacity:.6}
+.member{transition:transform .2s,box-shadow .2s;background:linear-gradient(135deg,#fff,#f6fbff)}
+.member:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(16,43,70,.1)}
+.member .avatar{background:linear-gradient(135deg,#2aa6e0,#33c48a);color:#fff}
+/* modal & toast */
+.modal-back{backdrop-filter:blur(4px)}
+.modal{animation:pop .25s ease both;border-radius:18px}
+.modal-header{background:linear-gradient(90deg,#f2f9ff,#f0faf5)}
+.close{transition:background .15s,transform .15s}.close:hover{background:#fde7ea;transform:rotate(90deg)}
+.toast{background:linear-gradient(90deg,#0f4c81,#188b65);border-radius:12px;padding:13px 18px;font-weight:600}
+@media(max-width:850px){.landing h1{font-size:32px}.side{position:static}.landing-panel::after{right:6px}.nav.active::before{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+
+<!-- MUKA DEPAN -->
+<section class="landing" id="landing">
+  <div class="landing-head"><div class="logo">M</div><div><strong>MADA</strong><small>Sistem Jadual Pergerakan Pegawai</small></div></div>
+  <div class="landing-main">
+    <div>
+      <div class="eyebrow">Lembaga Kemajuan Pertanian Muda</div>
+      <h1>Urus pergerakan pegawai dengan lebih <span class="hl">teratur</span>.</h1>
+      <div class="landing-copy">Satu ruang untuk merekod, menyemak dan meluluskan jadual pergerakan pegawai MADA dengan mudah.</div>
+      <div class="landing-actions"><button class="btn light" onclick="showAuth('login')">Log masuk</button><button class="btn secondary" onclick="showAuth('register')">Daftar</button></div>
+      <div class="landing-points"><span>✓ Rekod pergerakan</span><span>✓ Semakan penyelia</span><span>✓ Status permohonan</span></div>
+    </div>
+    <div class="landing-panel">
+      <h2>Aliran penggunaan sistem</h2>
+      <div class="landing-item"><div class="landing-icon">01</div><div><strong>Daftar akaun</strong><small>Isi butiran pegawai dan pilih penyelia anda.</small></div></div>
+      <div class="landing-item"><div class="landing-icon">02</div><div><strong>Log masuk</strong><small>Guna no. telefon dan kata laluan.</small></div></div>
+      <div class="landing-item"><div class="landing-icon">03</div><div><strong>Isi jadual pergerakan</strong><small>Tarikh, perkara, lokasi dan masa.</small></div></div>
+      <div class="landing-item"><div class="landing-icon">04</div><div><strong>Kelulusan penyelia</strong><small>Penyelia menyemak dan meluluskan.</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOG MASUK / DAFTAR -->
+<section class="auth" id="auth" hidden>
+  <div class="auth-card">
+    <button class="auth-back" onclick="showLanding()">← Kembali ke muka depan</button>
+    <div class="auth-mark">M</div>
+    <h1 id="auth-title">Log masuk</h1>
+    <p id="auth-desc"></p>
+    <form id="auth-form" onsubmit="authenticate(event)">
+      <div id="reg-fields" hidden>
+        <div class="field"><label>Nama penuh</label><input id="reg-name" placeholder="Contoh: Ahmad Nizam bin Salleh"></div>
+        <div class="two">
+          <div class="field"><label>Gred</label><input id="reg-grade" placeholder="Contoh: N41"></div>
+          <div class="field"><label>Nombor pekerja</label><input id="reg-empno" placeholder="Contoh: 12345"></div>
+        </div>
+        <div class="field"><label>Peranan</label>
+          <select id="reg-role" onchange="toggleSupervisorPick()"><option value="Pegawai">Pegawai</option><option value="Penyelia">Penyelia</option></select></div>
+        <div class="field" id="sup-field"><label>Pilih penyelia</label><select id="reg-sup"></select>
+          <div class="hint" id="sup-hint"></div></div>
+      </div>
+      <div class="field"><label>No. telefon</label><input id="auth-phone" type="tel" required placeholder="Contoh: 0123456789" autocomplete="username"></div>
+      <div class="field"><label>Kata laluan</label><input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="Sekurang-kurangnya 6 aksara"></div>
+      <button class="btn" id="auth-submit">Log masuk</button>
+    </form>
+    <div class="demo-login" id="demo-login"><strong>Akaun demo</strong>Penyelia: <code>0111111111</code> / <code>Mada123!</code><br>Pegawai: <code>0122222222</code> / <code>Mada123!</code></div>
+    <div class="auth-alt" id="auth-alt"></div>
+  </div>
+</section>
+
+<!-- APLIKASI -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="logo">M</div>
+    <div class="brand">MADA<small>Sistem Jadual Pergerakan Pegawai</small></div>
+    <div class="user">
+      <button class="bell" id="bell" onclick="bellClick()" title="Notifikasi">🔔<b id="bell-count" hidden>0</b></button>
+      <button class="account-toggle" onclick="toggleAccount(event)"><div class="avatar" id="avatar">--</div><span class="uname" id="user-display"></span></button>
+      <div class="account-menu" id="account-menu" hidden>
+        <div class="account-info"><strong id="account-name"></strong><span id="account-sub"></span></div>
+        <button onclick="logout()">⇥ Log keluar</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="side">
+      <div class="menu-label">Menu Utama</div>
+      <button class="nav active" data-page="dashboard"><span class="ic">⌂</span>Dashboard</button>
+      <button class="nav" data-page="schedule"><span class="ic">▦</span>Jadual Pergerakan</button>
+      <button class="nav supervisor-only" data-page="selia" hidden><span class="ic">✓</span>Selia <b class="badge" id="pending-count" hidden>0</b></button>
+      <button class="nav" data-page="profile"><span class="ic">◉</span>Profil Saya</button>
+      <div class="role"><strong id="role-name"></strong><span id="role-description"></span></div>
+    </aside>
+    <main>
+      <section id="dashboard" class="page">
+        <div class="crumb">Utama / Dashboard</div>
+        <div class="heading"><div><h1 class="title" id="welcome-title"></h1><p id="today-label"></p></div><button class="btn" onclick="openModal()">＋ Tambah Pergerakan</button></div>
+        <div class="stats">
+          <div class="stat blue"><span class="trend">◷</span><div class="number" id="s-today">0</div><div class="label">Pergerakan hari ini</div></div>
+          <div class="stat green"><span class="trend">✓</span><div class="number" id="s-ok">0</div><div class="label">Telah diluluskan</div></div>
+          <div class="stat amber"><span class="trend">◌</span><div class="number" id="s-wait">0</div><div class="label" id="s-wait-label">Menunggu kelulusan</div></div>
+          <div class="stat red"><span class="trend">⌁</span><div class="number" id="s-out">0</div><div class="label">Ditolak</div></div>
+        </div>
+        <div class="grid">
+          <div class="card"><div class="card-head"><h2>Jadual pergerakan hari ini</h2><button class="link" onclick="showPage('schedule')">Lihat semua →</button></div><div class="rows" id="today-rows"></div></div>
+          <div>
+            <div class="card"><div class="card-head"><h2>Notifikasi</h2></div><div id="notices"></div></div>
+            <div class="quick"><h3>Rekod pergerakan baharu</h3><p>Maklumkan pergerakan anda dengan pantas.</p><button class="btn light" onclick="openModal()">Tambah rekod</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="schedule" class="page" hidden>
+        <div class="crumb">Utama / Jadual Pergerakan</div>
+        <div class="heading"><div><h1 class="title">Jadual Pergerakan Pegawai</h1><p>Semak rekod pergerakan dan status kelulusan.</p></div><button class="btn" onclick="openModal()">＋ Tambah</button></div>
+        <div class="card">
+          <div class="filters">
+            <input id="search" class="input filtergrow" placeholder="Cari nama, perkara atau lokasi…" oninput="renderTable()">
+            <select id="status-filter" class="input" onchange="renderTable()"><option value="">Semua status</option><option>Menunggu</option><option>Diluluskan</option><option>Ditolak</option></select>
+            <input id="date-filter" class="input" type="date" onchange="renderTable()">
+          </div>
+          <div class="tablewrap"><table class="table"><thead><tr><th>Pegawai</th><th>Tarikh &amp; masa</th><th>Perkara / lokasi</th><th>Status</th></tr></thead><tbody id="schedule-table"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="selia" class="page" hidden>
+        <div class="crumb">Utama / Selia</div>
+        <div class="heading"><div><h1 class="title">Selia Pegawai</h1><p>Senarai pegawai di bawah seliaan anda dan permohonan yang menunggu kelulusan.</p></div></div>
+        <div class="card sec"><div class="card-head"><h2>Pegawai diselia</h2><span class="sub" id="team-count"></span></div><div class="team" id="team"></div></div>
+        <div class="card"><div class="card-head"><h2>Menunggu kelulusan</h2></div>
+          <div class="tablewrap"><table class="table"><thead><tr><th>Pegawai</th><th>Tarikh &amp; masa</th><th>Perkara / lokasi</th><th>Tindakan</th></tr></thead><tbody id="approval-table"></tbody></table></div></div>
+      </section>
+
+      <section id="profile" class="page" hidden>
+        <div class="crumb">Utama / Profil Saya</div>
+        <div class="heading"><div><h1 class="title">Profil Saya</h1><p>Maklumat akaun anda.</p></div></div>
+        <div class="card" style="max-width:620px"><div class="rows" id="profile-rows"></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH -->
+<div class="modal-back" id="modal" hidden>
+  <div class="modal">
+    <div class="modal-header"><h2>Tambah Pergerakan</h2><button class="close" onclick="closeModal()">×</button></div>
+    <form onsubmit="addMovement(event)">
+      <div class="two">
+        <div class="field"><label>Tarikh</label><input required id="m-date" type="date"></div>
+        <div class="field"><label>Masa</label><input required id="m-time" type="time" value="09:00"></div>
+      </div>
+      <div class="field"><label>Perkara</label><input required id="m-purpose" placeholder="Contoh: Mesyuarat luar"></div>
+      <div class="field"><label>Lokasi</label><input required id="m-location" placeholder="Contoh: Putrajaya"></div>
+      <div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Batal</button><button class="btn good">Simpan</button></div>
+    </form>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=d=>new Intl.DateTimeFormat('ms-MY',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(d+'T00:00:00'));
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- DATA ---------- */
+let users=load('mada-users-v2',null), records=load('mada-records-v2',null), activeUser=null;
+if(!users){
+  users=[
+    {phone:'0111111111',name:'Ahmad Penyelia MADA',grade:'N41',empno:'10001',role:'Penyelia',supervisor:'',password:'Mada123!'},
+    {phone:'0122222222',name:'Aminah Pegawai MADA',grade:'N29',empno:'20001',role:'Pegawai',supervisor:'0111111111',password:'Mada123!'}];
+  const t=todayStr();
+  records=[
+    {id:1,phone:'0122222222',name:'Aminah Pegawai MADA',date:t,time:'09:00',purpose:'Mesyuarat penyelarasan',location:'Pejabat Daerah',status:'Diluluskan'},
+    {id:2,phone:'0122222222',name:'Aminah Pegawai MADA',date:t,time:'14:00',purpose:'Lawatan tapak',location:'Kompleks Pertanian Kedah',status:'Menunggu'}];
+  save('mada-users-v2',users);save('mada-records-v2',records);
+}
+const persist=()=>{save('mada-users-v2',users);save('mada-records-v2',records)};
+const supervisors=()=>users.filter(u=>u.role==='Penyelia');
+const myTeam=()=>users.filter(u=>u.supervisor===activeUser.phone);
+const visibleRecords=()=>records; // semua pegawai boleh lihat jadual pergerakan
+const pendingForMe=()=>{const ph=new Set(myTeam().map(u=>u.phone));return records.filter(r=>r.status==='Menunggu'&&ph.has(r.phone))};
+
+/* ---------- NAVIGASI AWAM ---------- */
+function showLanding(){$('#auth').hidden=true;$('#app').hidden=true;$('#landing').hidden=false}
+function showAuth(mode){$('#landing').hidden=true;$('#app').hidden=true;$('#auth').hidden=false;setAuthMode(mode)}
+function fillSupervisors(){
+  const s=supervisors();
+  $('#reg-sup').innerHTML=s.map(u=>`<option value="${esc(u.phone)}">${esc(u.name)} (${esc(u.grade)})</option>`).join('');
+  $('#sup-hint').textContent=s.length?'':'Belum ada penyelia berdaftar. Daftar akaun penyelia dahulu.';
+}
+function toggleSupervisorPick(){$('#sup-field').hidden=$('#reg-role').value!=='Pegawai'}
+function setAuthMode(mode){
+  const reg=mode==='register';
+  $('#auth-form').dataset.mode=mode;
+  $('#auth-title').textContent=reg?'Daftar akaun':'Log masuk';
+  $('#auth-desc').textContent=reg?'Daftar untuk menggunakan sistem jadual pergerakan MADA.':'Masuk dengan no. telefon dan kata laluan.';
+  $('#reg-fields').hidden=!reg;
+  ['reg-name','reg-grade','reg-empno'].forEach(i=>$('#'+i).required=reg);
+  if(reg){fillSupervisors();toggleSupervisorPick()}
+  $('#demo-login').hidden=reg;
+  $('#auth-phone').value='';$('#auth-password').value='';
+  $('#auth-submit').textContent=reg?'Simpan':'Log masuk';
+  $('#auth-alt').innerHTML=reg?'Sudah mempunyai akaun? <button type="button" onclick="setAuthMode(\'login\')">Log masuk</button>':'Belum mempunyai akaun? <button type="button" onclick="setAuthMode(\'register\')">Daftar</button>';
+}
+function authenticate(e){
+  e.preventDefault();
+  const mode=$('#auth-form').dataset.mode,phone=$('#auth-phone').value.replace(/[\s-]/g,''),pw=$('#auth-password').value;
+  if(mode==='register'){
+    if(users.some(u=>u.phone===phone))return toast('No. telefon ini telah didaftarkan.');
+    const role=$('#reg-role').value,sup=$('#reg-sup').value;
+    if(role==='Pegawai'&&!sup)return toast('Sila pilih penyelia.');
+    const u={phone,name:$('#reg-name').value.trim(),grade:$('#reg-grade').value.trim(),empno:$('#reg-empno').value.trim(),role,supervisor:role==='Pegawai'?sup:'',password:pw};
+    users.push(u);persist();activeUser=u;enterSystem();toast('Akaun berjaya didaftarkan. Selamat datang!');return;
+  }
+  const u=users.find(x=>x.phone===phone&&x.password===pw);
+  if(!u)return toast('No. telefon atau kata laluan tidak tepat.');
+  activeUser=u;enterSystem();toast('Log masuk berjaya.');
+}
+function logout(){$('#account-menu').hidden=true;activeUser=null;showLanding();toast('Anda telah log keluar.')}
+function toggleAccount(e){e.stopPropagation();$('#account-menu').hidden=!$('#account-menu').hidden}
+document.addEventListener('click',e=>{if(!e.target.closest('.user'))$('#account-menu').hidden=true});
+
+/* ---------- MASUK SISTEM ---------- */
+function enterSystem(){
+  $('#landing').hidden=true;$('#auth').hidden=true;$('#app').hidden=false;
+  const u=activeUser,ini=u.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  $('#avatar').textContent=ini;$('#user-display').textContent=u.name;
+  $('#account-name').textContent=u.name;$('#account-sub').textContent=u.role+' · '+u.phone;
+  $('#welcome-title').textContent='Selamat datang, '+u.name.split(' ')[0];
+  $('#today-label').textContent='Hari ini, '+fmtDate(todayStr());
+  const sv=u.role==='Penyelia';
+  $('#role-name').textContent=u.role;
+  $('#role-description').textContent=sv?'Boleh merekod pergerakan sendiri dan meluluskan pergerakan pegawai.':'Boleh merekod dan menyemak status pergerakan sendiri.';
+  document.querySelectorAll('.supervisor-only').forEach(x=>x.hidden=!sv);
+  $('#s-wait-label').textContent=sv?'Menunggu kelulusan anda':'Menunggu kelulusan';
+  refresh();showPage('dashboard');
+}
+function showPage(id){
+  if(id==='selia'&&activeUser?.role!=='Penyelia')return toast('Menu ini hanya untuk penyelia.');
+  document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);
+  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));
+  refresh();window.scrollTo({top:0});
+}
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function bellClick(){showPage(activeUser.role==='Penyelia'&&pendingForMe().length?'selia':'dashboard')}
+
+/* ---------- PAPARAN ---------- */
+const sortRec=(a,b)=>(b.date+b.time).localeCompare(a.date+a.time);
+function refresh(){
+  if(!activeUser)return;
+  const sv=activeUser.role==='Penyelia',t=todayStr(),recs=visibleRecords();
+  const mine=records.filter(r=>r.phone===activeUser.phone);
+  const pend=sv?pendingForMe():[];
+  // statistik
+  $('#s-today').textContent=recs.filter(r=>r.date===t).length;
+  $('#s-ok').textContent=(sv?recs:mine).filter(r=>r.status==='Diluluskan').length;
+  $('#s-wait').textContent=sv?pend.length:mine.filter(r=>r.status==='Menunggu').length;
+  $('#s-out').textContent=(sv?recs:mine).filter(r=>r.status==='Ditolak').length;
+  // loceng & lencana
+  const notes=notifications();
+  $('#bell-count').hidden=!notes.unread;$('#bell-count').textContent=notes.unread;
+  $('#pending-count').hidden=!pend.length;$('#pending-count').textContent=pend.length;
+  // hari ini
+  const today=recs.filter(r=>r.date===t).sort((a,b)=>a.time.localeCompare(b.time));
+  $('#today-rows').innerHTML=today.length?today.map(r=>`<div class="row"><div class="datebox">${esc(r.time.slice(0,2))}<small>${esc(r.time.slice(3))}</small></div><div class="move"><strong>${esc(r.name)}</strong><span>${esc(r.purpose)} · ${esc(r.location)}</span></div><span class="tag ${r.status}">${r.status}</span></div>`).join(''):'<div class="empty">Tiada pergerakan hari ini.</div>';
+  $('#notices').innerHTML=notes.html||'<div class="empty">Tiada notifikasi baharu.</div>';
+  renderTable();renderSelia();renderProfile();
+}
+function notifications(){
+  const sv=activeUser.role==='Penyelia';let html='',unread=0;
+  if(sv){
+    pendingForMe().sort(sortRec).forEach(r=>{unread++;html+=`<div class="notice"><i>!</i><div><strong>Kelulusan diperlukan</strong><p>${esc(r.name)}: ${esc(r.purpose)} pada ${fmtDate(r.date)}, ${esc(r.time)}</p></div></div>`});
+  }else{
+    records.filter(r=>r.phone===activeUser.phone&&r.status!=='Menunggu').sort(sortRec).slice(0,4).forEach(r=>{
+      const ok=r.status==='Diluluskan';html+=`<div class="notice"><i class="${ok?'ok':'no'}">${ok?'✓':'✕'}</i><div><strong>Permohonan ${r.status.toLowerCase()}</strong><p>${esc(r.purpose)} pada ${fmtDate(r.date)}, ${esc(r.time)}</p></div></div>`});
+  }
+  return{html,unread};
+}
+function renderTable(){
+  const q=$('#search').value.toLowerCase(),s=$('#status-filter').value,d=$('#date-filter').value;
+  const list=visibleRecords().filter(r=>(!q||[r.name,r.purpose,r.location].join(' ').toLowerCase().includes(q))&&(!s||r.status===s)&&(!d||r.date===d)).sort(sortRec);
+  $('#schedule-table').innerHTML=list.length?list.map(r=>`<tr><td><strong>${esc(r.name)}</strong></td><td>${fmtDate(r.date)}<br><span class="sub">${esc(r.time)}</span></td><td>${esc(r.purpose)}<br><span class="sub">${esc(r.location)}</span></td><td><span class="tag ${r.status}">${r.status}</span></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Tiada rekod ditemui.</td></tr>';
+}
+function renderSelia(){
+  if(activeUser.role!=='Penyelia')return;
+  const team=myTeam(),pend=pendingForMe().sort(sortRec);
+  $('#team-count').textContent=team.length+' pegawai';
+  $('#team').innerHTML=team.length?team.map(u=>{const n=pend.filter(r=>r.phone===u.phone).length;
+    return `<div class="member"><div class="avatar">${esc(u.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</div><div><strong>${esc(u.name)}</strong><span>${esc(u.grade)} · No. pekerja ${esc(u.empno)}</span><span>${esc(u.phone)}</span>${n?`<span class="tag Menunggu">${n} menunggu</span>`:''}</div></div>`}).join(''):'<div class="empty" style="grid-column:1/-1">Belum ada pegawai memilih anda sebagai penyelia.</div>';
+  $('#approval-table').innerHTML=pend.length?pend.map(r=>`<tr><td><strong>${esc(r.name)}</strong></td><td>${fmtDate(r.date)}<br><span class="sub">${esc(r.time)}</span></td><td>${esc(r.purpose)}<br><span class="sub">${esc(r.location)}</span></td><td><button class="btn sm good" onclick="decide(${r.id},'Diluluskan')">Lulus</button> <button class="btn sm bad" onclick="decide(${r.id},'Ditolak')">Tolak</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Semua permohonan telah disemak.</td></tr>';
+}
+function renderProfile(){
+  const u=activeUser,sup=users.find(x=>x.phone===u.supervisor);
+  const items=[['Nama penuh',u.name],['No. telefon',u.phone],['Gred',u.grade],['Nombor pekerja',u.empno],['Peranan',u.role]];
+  if(u.role==='Pegawai')items.push(['Penyelia',sup?sup.name:'-']);
+  $('#profile-rows').innerHTML=items.map(([k,v])=>`<div class="row"><div class="move"><span>${k}</span><strong>${esc(v)}</strong></div></div>`).join('');
+}
+
+/* ---------- TINDAKAN ---------- */
+function decide(id,result){
+  const r=records.find(x=>x.id===id);
+  if(!r||activeUser.role!=='Penyelia')return;
+  r.status=result;r.decidedBy=activeUser.phone;persist();refresh();
+  toast(`Permohonan ${r.name} telah ${result.toLowerCase()} dan disimpan.`);
+}
+function openModal(){$('#m-date').value=todayStr();$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true}
+function addMovement(e){
+  e.preventDefault();
+  const sv=activeUser.role==='Penyelia';
+  records.push({id:Date.now(),phone:activeUser.phone,name:activeUser.name,date:$('#m-date').value,time:$('#m-time').value,purpose:$('#m-purpose').value.trim(),location:$('#m-location').value.trim(),status:sv?'Diluluskan':'Menunggu'});
+  persist();e.target.reset();closeModal();showPage('schedule');
+  toast(sv?'Pergerakan berjaya disimpan.':'Pergerakan disimpan dan dihantar kepada penyelia untuk kelulusan.');
+}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3500)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
